@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calmeo Stays — Short Stays & Monthly Rentals</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --border: #e7e5e4;
+      --whatsapp: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .logo { font-size: 1.35rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+    .nav-tag { font-size: 0.85rem; color: var(--muted); }
+
+    .hero {
+      text-align: center;
+      padding: 3rem 5% 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .hero h1 { font-size: 2.2rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.5rem; }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: #e7e5e4;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 1.4rem;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      max-width: 750px;
+      margin: 0 auto;
+    }
+    .filters input, .filters select {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      flex: 1;
+      min-width: 180px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-wa { background: var(--whatsapp); }
+    .btn-wa:hover { background: #15803d; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f5f5f4; }
+
+    /* Grid */
+    main { max-width: 1150px; margin: 2rem auto; padding: 0 5%; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+    .card img { width: 100%; height: 210px; object-fit: cover; background: #e7e5e4; }
+    .card-body { padding: 1.1rem; display: flex; flex-direction: column; flex: 1; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: #ccfbf1;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      width: fit-content;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 0.25rem; }
+    .loc { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+    .price { font-size: 1.15rem; font-weight: 700; }
+    .price span { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      padding: 1.5rem;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #f5f5f4;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .gallery {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      padding-bottom: 0.5rem;
+    }
+    .gallery img {
+      height: 180px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .modal-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .modal-section h4 { margin-bottom: 0.4rem; font-size: 0.95rem; }
+    .upi-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      margin-top: 0.75rem;
+    }
+    .upi-box img { width: 150px; height: 150px; margin: 0.5rem auto; display: block; border-radius: 8px; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+
+    /* Footer */
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 2rem 5%;
+      margin-top: 4rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; cursor: pointer; }
+    .footer-links a:hover { color: var(--accent); }
+    .empty { text-align: center; padding: 3rem 1rem; color: var(--muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo">Calmeo Stays</a>
+    <span class="nav-tag">Direct Booking · Zero Brokerage</span>
+  </header>
+
+  <section class="hero">
+    <h1>Find your calm stay</h1>
+    <p>Handpicked homestays, villas & monthly rentals with direct host booking.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setTab('all', this)">All</button>
+      <button class="tab-btn" onclick="setTab('Stay', this)">Short Stays</button>
+      <button class="tab-btn" onclick="setTab('Monthly', this)">Monthly Rentals</button>
+    </div>
+
+    <div class="filters">
+      <input type="text" id="searchLoc" placeholder="Search location (e.g. Rishikesh, Delhi)..." oninput="renderProperties()" />
+      <select id="guestFilter" onchange="renderProperties()">
+        <option value="0">Any Guests</option>
+        <option value="1">1+ Guests</option>
+        <option value="2">2+ Guests</option>
+        <option value="4">4+ Guests</option>
+        <option value="6">6+ Guests</option>
+      </select>
+      <button class="btn" onclick="renderProperties()">Search</button>
+    </div>
+  </section>
+
+  <main>
+    <div id="propertyGrid" class="grid">
+      <div class="empty">Loading properties...</div>
+    </div>
+  </main>
+
+  <!-- Property Details Modal -->
+  <div id="propModal" class="modal-overlay" onclick="if(event.target===this) closeModal('propModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('propModal')">&times;</button>
+      <span id="mBadge" class="badge"></span>
+      <h2 id="mTitle"></h2>
+      <p id="mLoc" class="loc"></p>
+      <div id="mGallery" class="gallery"></div>
+      <p id="mMeta" class="meta"></p>
+      <div class="price" id="mPrice"></div>
+
+      <div class="modal-section" id="mAmenitiesWrap">
+        <h4>Amenities</h4>
+        <p id="mAmenities" style="color:var(--muted);font-size:0.92rem;"></p>
+      </div>
+
+      <div class="modal-section" id="mRulesWrap" style="display:none;">
+        <h4>House Rules</h4>
+        <p id="mRules" style="color:var(--muted);font-size:0.92rem;white-space:pre-line;"></p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Direct UPI / QR Payment</h4>
+        <div class="upi-box">
+          <p style="font-size:0.88rem;color:var(--muted);">Scan to pay advance or confirm booking on WhatsApp</p>
+          <img id="mQrImg" src="" alt="UPI QR Code" />
+          <p style="font-size:0.82rem;color:var(--muted);">UPI ID: <strong id="mUpiId"></strong></p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a id="mWaBtn" href="#" target="_blank" class="btn btn-wa">Book / Schedule Visit on WhatsApp</a>
+        <a id="mMapBtn" href="#" target="_blank" class="btn btn-outline" style="display:none;">Open Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal Modal -->
+  <div id="legalModal" class="modal-overlay" onclick="if(event.target===this) closeModal('legalModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('legalModal')">&times;</button>
+      <h2 id="lTitle" style="margin-bottom:0.75rem;"></h2>
+      <p id="lContent" style="color:var(--muted);white-space:pre-line;font-size:0.95rem;"></p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <a onclick="openLegal('about')">About Us</a>
+      <a onclick="openLegal('privacy')">Privacy Policy</a>
+      <a onclick="openLegal('refund')">Refund & Cancellation</a>
+      <a onclick="openLegal('terms')">Terms & Conditions</a>
+    </div>
+    <p>&copy; 2026 Calmeo Stays. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // ====== CONFIGURATION ======
+    const SUPABASE_URL = 'https://bfrexzyrbraysjckhooa.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_x1n89Mtvqekjq2FIfV3Cdw_Eu-QsL6W';
+    const WHATSAPP_NUMBER = '919315142360';
+    // Apni asli UPI ID yahan daal dein (e.g. 'yourname@okaxis' ya '9315142360@ybl')
+    const UPI_ID = '9315142360@upi';
+    // ===========================
+
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allProperties = [];
+    let currentTab = 'all';
+
+    async function loadProperties() {
+      const grid = document.getElementById('propertyGrid');
+      const { data, error } = await db.from('properties').select('*');
+      if (error) {
+        grid.innerHTML = `<div class="empty">Unable to load properties: ${error.message}</div>`;
+        return;
+      }
+      allProperties = data || [];
+      renderProperties();
+    }
+
+    function setTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProperties();
+    }
+
+    function getCoverImage(p) {
+      if (p.image_url) return p.image_url;
+      if (p.gallery_urls) {
+        const first = p.gallery_urls.split(',')[0].trim();
+        if (first) return first;
+      }
+      return 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=60';
+    }
+
+    function renderProperties() {
+      const grid = document.getElementById('propertyGrid');
+      const locQuery = document.getElementById('searchLoc').value.trim().toLowerCase();
+      const minGuests = parseInt(document.getElementById('guestFilter').value, 10) || 0;
+
+      const filtered = allProperties.filter(p => {
+        const type = (p.Listing_type || p.listing_type || 'Stay').toLowerCase();
+        const tabMatch = currentTab === 'all' || type === currentTab.toLowerCase();
+        const locMatch = !locQuery || (p.location || '').toLowerCase().includes(locQuery) || (p.title || '').toLowerCase().includes(locQuery);
+        const guestMatch = (p.max_guests || 0) >= minGuests;
+        return tabMatch && locMatch && guestMatch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty">No properties found matching your filter.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p, idx) => {
+        const lType = p.Listing_type || p.listing_type || 'Stay';
+        const isMonthly = lType.toLowerCase() === 'monthly';
+        const priceLabel = isMonthly ? '/month' : '/night';
+        const cover = getCoverImage(p);
+        return `
+          <div class="card">
+            <img src="${cover}" alt="${p.title || 'Property'}" />
+            <div class="card-body">
+              <span class="badge">${isMonthly ? 'Monthly Rental' : 'Short Stay'}</span>
+              <h3>${p.title || 'Untitled Stay'}</h3>
+              <p class="loc">${p.location || ''}</p>
+              <p class="meta">Up to ${p.max_guests || 2} guests ${p.amenities ? '· ' + p.amenities : ''}</p>
+              <div class="card-footer">
+                <div class="price">₹${Number(p.price_per_night || 0).toLocaleString('en-IN')} <span>${priceLabel}</span></div>
+                <button class="btn" onclick="openProperty(${allProperties.indexOf(p)})">View & Book</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProperty(index) {
+      const p = allProperties[index];
+      if (!p) return;
+      const lType = p.Listing_type || p.listing_type || 'Stay';
+      const isMonthly = lType.toLowerCase() === 'monthly';
+
+      document.getElementById('mBadge').textContent = isMonthly ? 'Monthly Rental' : 'Short Stay';
+      document.getElementById('mTitle').textContent = p.title || 'Untitled Stay';
+      document.getElementById('mLoc').textContent = p.location || '';
+      document.getElementById('mMeta').textContent = `Up to ${p.max_guests || 2} guests`;
+      document.getElementById('mPrice').innerHTML = `₹${Number(p.price_per_night || 0).toLocaleString('en-IN')} <span>${isMonthly ? '/month' : '/night'}</span>`;
+      document.getElementById('mAmenities').textContent = p.amenities || 'Standard essentials included';
+
+      // Gallery
+      const galleryEl = document.getElementById('mGallery');
+      let urls = [];
+      if (p.gallery_urls) {
+        urls = p.gallery_urls.split(',').map(u => u.trim()).filter(Boolean);
+      }
+      if (!urls.length) urls = [getCoverImage(p)];
+      galleryEl.innerHTML = urls.map(u => `<img src="${u}" alt="Property photo" />`).join('');
+
+      // House rules
+      const rulesWrap = document.getElementById('mRulesWrap');
+      if (p.house_rules) {
+        rulesWrap.style.display = 'block';
+        document.getElementById('mRules').textContent = p.house_rules;
+      } else {
+        rulesWrap.style.display = 'none';
+      }
+
+      // Google Maps link
+      const mapBtn = document.getElementById('mMapBtn');
+      if (p.map_link) {
+        mapBtn.style.display = 'inline-flex';
+        mapBtn.href = p.map_link;
+      } else {
+        mapBtn.style.display = 'none';
+      }
+
+      // UPI QR
+      const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent('Calmeo Stays')}&tn=${encodeURIComponent('Booking: ' + (p.title || 'Stay'))}&cu=INR`;
+      document.getElementById('mQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+      document.getElementById('mUpiId').textContent = UPI_ID;
+
+      // WhatsApp button
+      const msg = isMonthly
+        ? `Hello Calmeo Stays, I want to schedule a visit / inquire about monthly rental: *${p.title}* (${p.location}).`
+        : `Hello Calmeo Stays, I would like to book *${p.title}* (${p.location}) — ₹${p.price_per_night}/night.`;
+      document.getElementById('mWaBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+      document.getElementById('propModal').classList.add('open');
+    }
+
+    const legalDocs = {
+      about: {
+        title: 'About Calmeo Stays',
+        content: 'Calmeo Stays connects guests directly with handpicked homestays, peaceful villas, and monthly rentals—with transparent pricing and direct host support on WhatsApp.'
+      },
+      privacy: {
+        title: 'Privacy Policy',
+        content: 'We collect only basic inquiry details shared by you on WhatsApp or phone to confirm your booking or site visit. We never sell or share your personal information with third parties.'
+      },
+      refund: {
+        title: 'Refund & Cancellation Policy',
+        content: '• Short Stays: Free cancellation up to 48 hours before check-in. Cancellations within 48 hours may be subject to a 1-night retention fee.\n• Monthly Rentals: Token amount and deposit refund terms are shared clearly prior to finalizing the agreement.'
+      },
+      terms: {
+        title: 'Terms & Conditions',
+        content: 'Guests are required to present valid government-issued ID at check-in and adhere to the specific house rules listed for each property. Any damage to property items will be chargeable at actual cost.'
+      }
+    };
+
+    function openLegal(key) {
+      const doc = legalDocs[key];
+      if (!doc) return;
+      document.getElementById('lTitle').textContent = doc.title;
+      document.getElementById('lContent').textContent = doc.content;
+      document.getElementById('legalModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    loadProperties();
+  </script>
+</body>
+</html>
