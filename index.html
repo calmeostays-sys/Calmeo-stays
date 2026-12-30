@@ -273,7 +273,22 @@
       <div class="empty">Loading properties...</div>
     </div>
   </main>
-<!-- Premium Card: Gill Grand Stay (2BHK, Sector 66B Mohali) -->
+
+<!-- Hidden Details Popup (Opens ONLY when user clicks View & Book) -->
+<div id="robinDetailsModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; border-radius:16px; max-width:700px; width:100%; max-height:90vh; overflow-y:auto; position:relative; padding:24px;">
+    <button onclick="document.getElementById('robinDetailsModal').style.display='none'" style="position:absolute; top:12px; right:14px; background:#f3f4f6; border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer; color:#111827;">✕</button>
+
+    <h2 style="margin:0 0 4px; font-size:22px; color:#111827;">Gill Grand Stay – Modern 2BHK Apartment</h2>
+    <p style="color:#6b7280; margin:0 0 14px; font-size:14px;">Sector 66B, Sahibzada Ajit Singh Nagar (Mohali), Near Chandigarh Airport</p>
+
+    <!-- All 10 Photos Gallery -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; margin-bottom:18px;">
+      <img src="IMG-20261230-WA0010.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
+      <img src="IMG-20261230-WA0002.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
+      <img src="IMG-20261230-WA0003.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
+      <img src="IMG-20261230-WA0004.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
+    <!-- Premium Card: Gill Grand Stay (2BHK, Sector 66B Mohali) -->
 <div style="max-width:1100px; margin:20px auto; padding:0 16px;">
   <div style="background:#ffffff; border:1px solid #e5e7eb; border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.06); display:flex; flex-wrap:wrap;">
     
@@ -302,21 +317,73 @@
   </div>
 </div>
 
-<!-- Hidden Details Popup (Opens ONLY when user clicks View & Book) -->
+<!-- Hidden Details Popup with Image Slider -->
 <div id="robinDetailsModal" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#fff; border-radius:16px; max-width:700px; width:100%; max-height:90vh; overflow-y:auto; position:relative; padding:24px;">
-    <button onclick="document.getElementById('robinDetailsModal').style.display='none'" style="position:absolute; top:12px; right:14px; background:#f3f4f6; border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer; color:#111827;">✕</button>
+  <div style="background:#fff; border-radius:16px; max-width:650px; width:100%; max-height:90vh; overflow-y:auto; position:relative; padding:24px;">
+    <button onclick="document.getElementById('robinDetailsModal').style.display='none'" style="position:absolute; top:12px; right:14px; background:#f3f4f6; border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer; color:#111827; z-index:10;">✕</button>
 
-    <h2 style="margin:0 0 4px; font-size:22px; color:#111827;">Gill Grand Stay – Modern 2BHK Apartment</h2>
+    <h2 style="margin:0 0 4px; font-size:22px; color:#111827; padding-right:36px;">Gill Grand Stay – Modern 2BHK Apartment</h2>
     <p style="color:#6b7280; margin:0 0 14px; font-size:14px;">Sector 66B, Sahibzada Ajit Singh Nagar (Mohali), Near Chandigarh Airport</p>
 
-    <!-- All 10 Photos Gallery -->
-    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; margin-bottom:18px;">
-      <img src="IMG-20261230-WA0010.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
-      <img src="IMG-20261230-WA0002.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
-      <img src="IMG-20261230-WA0003.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
-      <img src="IMG-20261230-WA0004.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
-      <img src="IMG-20261230-WA0006.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
+    <!-- Horizontal Image Slider -->
+    <div style="position:relative; margin-bottom:18px; border-radius:12px; overflow:hidden; background:#000;">
+      <img id="robinSlideImg" src="IMG-20261230-WA0010.jpg" style="width:100%; height:320px; object-fit:cover; display:block;">
+      
+      <!-- Left Arrow -->
+      <button type="button" onclick="robinSlide(-1)" style="position:absolute; top:50%; left:10px; transform:translateY(-50%); background:rgba(255,255,255,0.88); color:#111827; border:none; width:36px; height:36px; border-radius:50%; font-size:20px; font-weight:bold; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.2);">‹</button>
+      
+      <!-- Right Arrow -->
+      <button type="button" onclick="robinSlide(1)" style="position:absolute; top:50%; right:10px; transform:translateY(-50%); background:rgba(255,255,255,0.88); color:#111827; border:none; width:36px; height:36px; border-radius:50%; font-size:20px; font-weight:bold; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.2);">›</button>
+
+      <!-- Photo Counter -->
+      <span id="robinSlideCounter" style="position:absolute; bottom:10px; right:12px; background:rgba(0,0,0,0.65); color:#fff; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:600;">1 / 10</span>
+    </div>
+
+    <p style="color:#374151; font-size:14px; line-height:1.6; margin:0 0 14px;">
+      Spacious, fully furnished 2BHK apartment designed with warm ambient lighting and modern interiors. Located peacefully in Sector 66B, Mohali with quick connectivity to Chandigarh International Airport. Ideal for families, couples, and business travellers.
+    </p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; font-size:13px; color:#374151;">
+      <span style="background:#f3f4f6; padding:6px 10px; border-radius:8px;">👥 Max 4 Guests</span>
+      <span style="background:#f3f4f6; padding:6px 10px; border-radius:8px;">❄️ AC in Bedrooms & Living</span>
+      <span style="background:#f3f4f6; padding:6px 10px; border-radius:8px;">🍳 Modular Kitchen</span>
+      <span style="background:#f3f4f6; padding:6px 10px; border-radius:8px;">🚗 Free Parking</span>
+      <span style="background:#f3f4f6; padding:6px 10px; border-radius:8px;">🚿 Geyser & Hot Water</span>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-top:1px solid #e5e7eb; padding-top:14px;">
+      <div>
+        <strong style="font-size:22px; color:#111827;">₹4,000</strong>
+        <span style="color:#6b7280; font-size:14px;"> /night (Direct Booking)</span>
+      </div>
+      <a href="https://wa.me/919315142360?text=Hi%20Calmeo%20Stays%2C%20I%20want%20to%20book%20Gill%20Grand%20Stay%20(2BHK%20in%20Sector%2066B%2C%20Mohali%20-%20%E2%82%B94000%2Fnight)." target="_blank" style="background:#0f766e; color:#fff; text-decoration:none; padding:11px 22px; border-radius:10px; font-size:14px; font-weight:600;">
+        Book on WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const robinPhotos = [
+    "IMG-20261230-WA0010.jpg",
+    "IMG-20261230-WA0002.jpg",
+    "IMG-20261230-WA0003.jpg",
+    "IMG-20261230-WA0004.jpg",
+    "IMG-20261230-WA0006.jpg",
+    "IMG-20261230-WA0007.jpg",
+    "IMG-20261230-WA0009.jpg",
+    "IMG-20261230-WA0011.jpg",
+    "IMG-20261230-WA0012.jpg",
+    "IMG-20261230-WA0013.jpg"
+  ];
+  let robinCurrentIndex = 0;
+
+  function robinSlide(step) {
+    robinCurrentIndex = (robinCurrentIndex + step + robinPhotos.length) % robinPhotos.length;
+    document.getElementById("robinSlideImg").src = robinPhotos[robinCurrentIndex];
+    document.getElementById("robinSlideCounter").textContent = (robinCurrentIndex + 1) + " / " + robinPhotos.length;
+  }
+</script>  <img src="IMG-20261230-WA0006.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
       <img src="IMG-20261230-WA0007.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
       <img src="IMG-20261230-WA0009.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
       <img src="IMG-20261230-WA0011.jpg" style="width:100%; height:110px; object-fit:cover; border-radius:8px;">
