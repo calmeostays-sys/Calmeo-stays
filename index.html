@@ -349,6 +349,25 @@
     </div>
   </div>
 </div>
+// Mobile Touch Swipe Support
+let robinTouchStartX = 0;
+let robinTouchEndX = 0;
+const robinSliderImg = document.getElementById("robinSlideImg");
+
+if (robinSliderImg) {
+  robinSliderImg.addEventListener("touchstart", function(e) {
+    robinTouchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  robinSliderImg.addEventListener("touchend", function(e) {
+    robinTouchEndX = e.changedTouches[0].screenX;
+    if (robinTouchStartX - robinTouchEndX > 40) {
+      robinSlide(1); // Right se Left swipe -> Agli photo
+    } else if (robinTouchEndX - robinTouchStartX > 40) {
+      robinSlide(-1); // Left se Right swipe -> Pichhli photo
+    }
+  }, { passive: true });
+}
 
 <script>
   const robinPhotos = [
